@@ -1,244 +1,94 @@
 /*
- * Barra de navegação horizontal (substitui Sidebar.tsx — ver
- * docs/design-critique-log.md, Session 4). Fica fixa no topo do
- * app-shell (ver index.css), liberando a largura toda pra tabela de
- * Resultados em vez da coluna lateral fixa de 232px.
- *
- * Chrome (Remaster, ago/2026): a barra é sempre escura — usa os
- * tokens --color-chrome-* (tokens.css), independentes de
- * [data-theme]/[data-accent], porque o masthead não deve mudar com o
- * tema claro/escuro do resto do app (ver design-tokens.md § Superfícies).
+ * Faixa fina no topo da área de conteúdo (nov/2026). A navegação passou
+ * pra barra lateral (Sidebar.tsx); aqui ficam só atalhos globais. Usa as
+ * superfícies do tema, sem o chrome sempre-escuro da barra antiga.
  */
-.topnav {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-6);
-  height: 52px;
-  flex-shrink: 0;
-  padding: 0 var(--space-5);
-  background: var(--color-chrome-bg);
-  /* Sem isso, chrome (#15181c) e o --color-bg do tema escuro (#15130f)
-     ficam próximos demais em luminância — a barra perde o "fim" contra
-     o conteúdo. Invisível na prática sobre o papel claro, onde o
-     contraste chrome-vs-fundo já é grande por si só. */
-  border-bottom: 1px solid var(--color-chrome-elevated);
-}
-
-.brandRow {
+.topbar {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  height: 56px;
   flex-shrink: 0;
+  padding: 0 var(--space-6);
 }
 
-.brandMark {
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  display: flex;
+.menuButton {
+  display: none;
   align-items: center;
   justify-content: center;
-  color: var(--color-chrome-bg);
-  flex-shrink: 0;
-}
-
-.brand {
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-chrome-text);
-}
-
-.nav {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-5);
-  min-width: 0;
-  overflow-x: auto;
-}
-
-.navItem {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 100%;
-  padding: 0 var(--space-1);
-  border-radius: 0;
-  border: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--color-text);
   background: none;
-  color: var(--color-chrome-text-dim);
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  white-space: nowrap;
+  border: none;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  box-shadow: inset 0 -2px 0 transparent;
 }
 
-.navItem:hover {
-  color: var(--color-chrome-text-muted);
-}
-
-.navItemActive {
-  composes: navItem;
-  color: var(--color-chrome-accent);
-  box-shadow: inset 0 -2px 0 var(--color-chrome-accent);
-}
-
-.navIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.badge {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  background: var(--color-chrome-elevated);
-  color: var(--color-chrome-text-muted);
-  border-radius: var(--radius-sm);
-  padding: 1px 6px;
+.menuButton:hover {
+  background: var(--color-bg-hover);
 }
 
 .rightCluster {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin-left: auto;
-  flex-shrink: 0;
 }
 
-.iconButton {
+.iconButton,
+.iconButtonActive {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--color-text-muted);
   background: none;
-  color: var(--color-chrome-text-dim);
+  border: none;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 
 .iconButton:hover {
-  color: var(--color-chrome-text);
-  border-color: var(--color-chrome-elevated);
-  background: var(--color-chrome-elevated);
+  color: var(--color-text);
+  background: var(--color-bg-hover);
 }
 
 .iconButtonActive {
-  composes: iconButton;
-  color: var(--color-chrome-accent);
-  border-color: var(--color-chrome-elevated);
-  background: var(--color-chrome-elevated);
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
+}
+
+.iconButton:focus-visible,
+.iconButtonActive:focus-visible,
+.menuButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .statusRow {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--color-chrome-text-dim);
+  margin-right: var(--space-2);
+  font-size: 0.78rem;
+  color: var(--color-text-dim);
   white-space: nowrap;
 }
 
-.statusDot {
-  width: 6px;
-  height: 6px;
+.statusDot,
+.statusDotOffline {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--color-success);
-  box-shadow: 0 0 0 3px var(--color-chrome-elevated);
-}
-
-.separator {
-  width: 1px;
-  height: 20px;
-  background: var(--color-chrome-elevated);
-  flex-shrink: 0;
-}
-
-.accountButton {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-md);
-  border: none;
-  background: none;
-  color: var(--color-chrome-text-muted);
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.accountButton:hover {
-  background: var(--color-chrome-elevated);
-  color: var(--color-chrome-text);
-}
-
-.avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-sm);
-  background: var(--color-chrome-elevated);
-  color: var(--color-chrome-text-muted);
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.accountName {
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 7 itens de navegação (out/2026, entrou "Assistente") não cabem com
-   rótulo num notebook de 1366px — abaixo disso os itens inativos viram
-   só ícone (nome no tooltip/aria-label), o ativo mantém o rótulo. */
-@media (max-width: 1480px) {
-  .navItem .navLabel {
-    display: none;
-  }
-
-  .navItemActive .navLabel {
-    display: inline;
-  }
-}
-
-@media (max-width: 900px) {
-  .accountName {
-    display: none;
-  }
-
-  .brand {
-    display: none;
-  }
-}
-
-@media (max-width: 720px) {
-  .topnav {
-    height: auto;
-    flex-wrap: wrap;
-    padding: var(--space-2) var(--space-3);
-    gap: var(--space-3);
-  }
-
-  .rightCluster {
-    margin-left: 0;
-  }
 }
 
 .statusDotOffline {
-  composes: statusDot;
   background: var(--color-danger);
 }
 
@@ -250,17 +100,17 @@
 
 .alertDot {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  min-width: 14px;
-  height: 14px;
-  padding: 0 3px;
-  border-radius: 999px;
+  top: 3px;
+  right: 3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
   background: var(--color-danger);
   color: #fff;
   font-size: 0.6rem;
   font-weight: 700;
-  line-height: 14px;
+  line-height: 15px;
   text-align: center;
 }
 
@@ -275,18 +125,17 @@
   top: calc(100% + 8px);
   right: 0;
   z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   width: 300px;
   max-width: 90vw;
   max-height: 360px;
   overflow-y: auto;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   padding: var(--space-2);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
 }
 
 .alertEmpty {
@@ -303,11 +152,11 @@
   gap: 2px;
   align-items: flex-start;
   width: 100%;
-  background: none;
-  border: none;
-  border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
   text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -316,15 +165,13 @@
 }
 
 .alertItemKind {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: var(--color-accent);
 }
 
 .alertItemName {
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   color: var(--color-text);
 }
 
@@ -332,4 +179,14 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--color-text-dim);
+}
+
+@media (max-width: 860px) {
+  .topbar {
+    padding: 0 var(--space-3);
+  }
+
+  .menuButton {
+    display: flex;
+  }
 }

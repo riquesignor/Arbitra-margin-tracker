@@ -51,7 +51,16 @@ export interface UserPreferences {
   // --- Monitoramento (out/2026) ---
   /** Checagem diária automática dos produtos monitorados (plano Pro). Lido também pelo servidor — api/cron-check-watches.ts. */
   autoCheckWatches: boolean;
+
+  // --- Início (nov/2026) ---
+  /** Ordem dos cards da tela Início ("Personalizar página"). Card novo que não estiver aqui entra no fim. */
+  homeModuleOrder: HomeModuleId[];
+  /** Cards escondidos pelo usuário. */
+  homeModulesHidden: HomeModuleId[];
 }
+
+export type HomeModuleId = "status" | "quota" | "marketplaces" | "ruler" | "catalogs" | "library";
+export const HOME_MODULE_IDS: HomeModuleId[] = ["status", "quota", "marketplaces", "ruler", "catalogs", "library"];
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   themeMode: "dark",
@@ -78,6 +87,9 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   retainHistory90Days: true,
 
   autoCheckWatches: false,
+
+  homeModuleOrder: HOME_MODULE_IDS,
+  homeModulesHidden: [],
 };
 
 const STORAGE_KEY = "arbitra:preferences";

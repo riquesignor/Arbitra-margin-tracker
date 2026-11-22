@@ -194,6 +194,26 @@ export async function listUnreadAlerts(userId: string | null, limitCount = 20): 
   }
 }
 
+/** Alertas (lidos ou não) criados a partir de `since` — usado pelo calendário do Início. */
+export async function listAlertsSince(userId: string | null, since: number): Promise<WatchAlert[]> {
+  if (!userId || !firebaseConfigured) return [];
+  try {
+    const db = await getFirebaseDb();
+    const { collection, getDocs, orderBy, query, where } = await import("firebase/firestore");
+    const snap = await getDocs(
+      query(
+        collection(db, "users", userId, ALERTS_SUBCOLLECTION),
+        where("createdAt", ">=", since),
+        orderBy("createdAt", "desc")
+      )
+    );
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<WatchAlert, "id">) }));
+  } catch (err) {
+    console.warn("Não consegui listar os alertas do período:", err);
+    return [];
+  }
+}
+
 export async function markAlertRead(userId: string, alertId: string): Promise<void> {
   if (!firebaseConfigured) return;
   const db = await getFirebaseDb();

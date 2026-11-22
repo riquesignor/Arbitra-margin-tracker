@@ -26,16 +26,16 @@
   --text-xs: calc(11.5px * var(--font-scale));
   --text-label: calc(11px * var(--font-scale));
 
-  /* --- Raios — 2px em tudo (design-tokens.md § Forma: "o 8px uniforme
-     lia como template"). Os 4 degraus ficam só por compatibilidade de
-     nome com quem já consome var(--radius-sm/md/lg/xl) — não há mais
-     escala, é um valor só. Pill (999px, contador de navegação e trilho
-     de toggle) continua literal nos componentes que já usavam, fora
-     desta escala. --- */
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-  --radius-xl: 2px;
+  /* --- Raios — escala de verdade (nov/2026, substitui o 2px uniforme).
+     O raio cresce com o tamanho da superfície, pra não virar "um raio só
+     em tudo": sm em chips/badges/itens pequenos, md em inputs e botões,
+     lg em cards, xl em painéis grandes e modais. pill pra botão principal,
+     avatar e trilho de toggle. --- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
 
   /* --- Espaçamento — acompanha --font-scale (design-tokens.md: "a
      densidade percebida se mantém"). --- */

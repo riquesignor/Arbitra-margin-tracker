@@ -1,167 +1,355 @@
+/*
+ * Barra lateral (nov/2026, substitui a navegação no topo). Usa as
+ * superfícies do tema (não o chrome sempre-escuro da barra antiga), então
+ * acompanha claro/escuro e a paleta de acento. Recolhida, vira uma coluna
+ * de ícones com o nome em tooltip; no celular, gaveta.
+ */
 .sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  width: 232px;
   flex-shrink: 0;
+  width: 248px;
+  height: 100vh;
+  padding: var(--space-4) var(--space-3);
   background: var(--color-bg-elevated);
   border-right: 1px solid var(--color-border);
-  padding: var(--space-5) var(--space-4);
+  transition: width var(--duration-base) var(--ease-out);
 }
+
+.collapsed {
+  width: 72px;
+}
+
+/* --- Topo: marca + recolher --- */
 
 .brandRow {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
-  margin-bottom: var(--space-6);
-  padding: 0 var(--space-2);
+  min-height: 40px;
+  margin-bottom: var(--space-5);
+  padding: 0 var(--space-1);
 }
 
-.brandMark {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius-sm);
-  background: var(--gradient-accent);
-  display: flex;
-  align-items: center;
+.collapsed .brandRow {
   justify-content: center;
-  color: var(--color-on-accent);
-  flex-shrink: 0;
+  padding: 0;
 }
 
 .brand {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
+
+.brandName {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-accent);
+}
+
+.logoMark {
+  display: block;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.logoMarkBg {
+  fill: var(--color-accent);
+}
+
+.logoMarkFg {
+  fill: var(--color-on-accent);
+}
+
+.brandButton,
+.collapseButton,
+.closeMobile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.brandButton {
+  width: 40px;
+  height: 40px;
+}
+
+.collapseButton,
+.closeMobile {
+  width: 34px;
+  height: 34px;
+}
+
+.collapseButton:hover,
+.closeMobile:hover,
+.brandButton:hover {
+  color: var(--color-text);
+  background: var(--color-bg-hover);
+}
+
+.closeMobile {
+  display: none;
+}
+
+/* --- Itens --- */
 
 .nav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  position: relative;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
-.navItem {
+.item,
+.itemActive {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-3);
-  border-radius: var(--radius-md);
-  border: none;
-  background: none;
-  color: var(--color-text-muted);
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  text-align: left;
-  cursor: pointer;
   width: 100%;
-  z-index: 1;
+  min-height: 42px;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
 }
 
-.navItem:hover {
+.item:hover {
   color: var(--color-text);
+  background: var(--color-bg-hover);
 }
 
-.navItemActive {
-  composes: navItem;
+.itemActive {
+  font-weight: 600;
   color: var(--color-accent);
-}
-
-.activePill {
-  position: absolute;
-  inset: 0;
   background: var(--color-accent-dim);
-  border-radius: var(--radius-md);
-  z-index: 0;
 }
 
-.navIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.itemIcon {
   flex-shrink: 0;
 }
 
+.itemLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .badge {
-  margin-left: auto;
+  padding: 1px 7px;
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  background: var(--color-bg-hover);
   color: var(--color-text-muted);
-  border-radius: var(--radius-sm);
-  padding: 1px 6px;
+  background: var(--color-bg-elevated-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
 }
+
+.collapsed .item,
+.collapsed .itemActive,
+.collapsed .user,
+.collapsed .userActive {
+  justify-content: center;
+  padding: 0;
+}
+
+.collapsed .itemLabel,
+.collapsed .userText {
+  display: none;
+}
+
+/* Recolhida, o contador vira um ponto no canto do ícone. */
+.collapsed .badge {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  font-size: 0;
+  background: var(--color-accent);
+  border: none;
+}
+
+/* --- Tooltip (só na barra recolhida) --- */
+
+.tooltip {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 10px);
+  z-index: 40;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-bg-elevated);
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.item:hover .tooltip,
+.itemActive:hover .tooltip,
+.user:hover .tooltip,
+.userActive:hover .tooltip,
+.item:focus-visible .tooltip,
+.itemActive:focus-visible .tooltip,
+.user:focus-visible .tooltip,
+.userActive:focus-visible .tooltip {
+  opacity: 1;
+}
+
+/* --- Rodapé: configurações + conta --- */
 
 .footer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 2px;
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
-  padding-top: var(--space-4);
 }
 
-.themeToggle {
+.user,
+.userActive {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background: none;
-  color: var(--color-text-muted);
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  text-align: left;
-  cursor: pointer;
   width: 100%;
+  min-height: 52px;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-2);
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
 }
 
-.themeToggle:hover {
-  color: var(--color-text);
-  border-color: var(--color-text-dim);
+.user:hover {
+  background: var(--color-bg-hover);
 }
 
-.statusRow {
+.userActive {
+  background: var(--color-accent-dim);
+}
+
+.avatar {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: 0.75rem;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.userName {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.userName,
+.userEmail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userEmail {
+  font-size: 0.76rem;
   color: var(--color-text-dim);
-  padding: 0 var(--space-2);
 }
 
-.statusDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-success);
-  box-shadow: 0 0 0 3px var(--color-success-dim);
+.item:focus-visible,
+.itemActive:focus-visible,
+.user:focus-visible,
+.userActive:focus-visible,
+.brandButton:focus-visible,
+.collapseButton:focus-visible,
+.closeMobile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-@media (max-width: 720px) {
-  .sidebar {
-    width: 100%;
-    flex-direction: row;
-    align-items: center;
-    border-right: none;
-    border-bottom: 1px solid var(--color-border);
+.backdrop {
+  display: none;
+}
+
+/* --- Celular: gaveta por cima do conteúdo, sempre expandida --- */
+@media (max-width: 860px) {
+  .sidebar,
+  .collapsed {
+    position: fixed;
+    left: 0;
+    width: min(280px, 85vw);
+    transform: translateX(-100%);
+    transition: transform var(--duration-base) var(--ease-out);
   }
 
-  .nav {
-    flex-direction: row;
+  .mobileOpen {
+    transform: translateX(0);
   }
 
-  .footer {
-    border-top: none;
-    padding-top: 0;
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: rgba(0, 0, 0, 0.4);
   }
 
-  .brandRow {
-    margin-bottom: 0;
-    margin-right: var(--space-4);
+  .collapseButton {
+    display: none;
+  }
+
+  .closeMobile {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .tooltip {
+    transition: none;
   }
 }

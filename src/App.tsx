@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type {
   CatalogRow,
@@ -10,6 +10,7 @@ import type {
   SearchProviderId,
 } from "./types";
 import { subscribeToAuth, type AuthUser } from "./lib/auth";
+import { firebaseConfigured } from "./lib/firebase";
 import { ensureUserProfile, type UserProfile } from "./lib/userProfile";
 import { listCatalogUploads, type CatalogUploadRecord } from "./lib/catalogHistory";
 import type { SharedCatalog } from "./lib/sharedCatalogs";
@@ -23,6 +24,7 @@ import {
   type UserPreferences,
 } from "./lib/userPreferences";
 import TopNav from "./components/TopNav";
+import Sidebar from "./components/Sidebar";
 import Home from "./components/Home";
 import Dashboard, { type DashboardResult } from "./components/Dashboard";
 import PricingConfig from "./components/PricingConfig";
@@ -37,6 +39,7 @@ import Admin from "./components/Admin";
 import Faq from "./components/Faq";
 import DoubtToast from "./components/DoubtToast";
 import VerifyEmailGate from "./components/VerifyEmailGate";
+import AuthScreen, { RETURNING_USER_KEY } from "./components/AuthScreen";
 
 /**
  * Recalcula margem pra um catálogo já buscado, cobrindo TODOS os
@@ -92,6 +95,9 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
   const [settingsInitialSection, setSettingsInitialSection] = useState<SettingsSection>("aparencia");
+  // Gaveta da barra lateral no celular (ver Sidebar.tsx).
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
   useEffect(() => {
     if (screen !== "results") setResultsInitialFilter("todos");
     if (screen !== "settings") setSettingsInitialSection("aparencia");
@@ -222,7 +228,26 @@ export default function App() {
     });
   }
 
-  useEffect(() => subscribeToAuth(setUser), []);
+  // `authReady`: até o Firebase dizer se há sessão salva, não dá pra saber
+  // se mostra o app ou a tela de entrada — sem isso, o F5 de quem está
+  // logado piscava o login por um instante.
+  const [authReady, setAuthReady] = useState(!firebaseConfigured);
+  useEffect(
+    () =>
+      subscribeToAuth((next) => {
+        setUser(next);
+        setAuthReady(true);
+      }),
+    []
+  );
+  useEffect(() => {
+    if (!user) return;
+    try {
+      localStorage.setItem(RETURNING_USER_KEY, "1");
+    } catch {
+      // sem storage — a tela de entrada só abre em "Criar conta" de novo
+    }
+  }, [user]);
 
   // Unificado com o efeito de restauro do histórico logo abaixo (set/2026)
   // — precisa da MESMA regra carregada aqui pra recalcular o resultado
@@ -521,20 +546,58 @@ export default function App() {
     return <VerifyEmailGate user={user} onUserUpdate={setUser} />;
   }
 
+  // Deslogado não navega pelo app: cai na tela de entrada. A Central de
+  // dúvidas continua aberta (link compartilhado `#faq/...` e o atalho da
+  // própria tela de entrada). Sem Firebase configurado (dev sem .env) não
+  // há login possível, então o app abre direto como antes.
+  if (firebaseConfigured && !user) {
+    if (!authReady) return null;
+    if (screen === "faq") {
+      return (
+        <div className="app-shell">
+          <main className="app-shell__main">
+            <div className="app-shell__content">
+              <button
+                type="button"
+                className="app-shell__back"
+                onClick={() => {
+                  window.history.replaceState(null, "", window.location.pathname);
+                  setScreen("home");
+                }}
+              >
+                ← Voltar pra entrada
+              </button>
+              <Faq />
+            </div>
+          </main>
+        </div>
+      );
+    }
+    return <AuthScreen onOpenFaq={() => setScreen("faq")} />;
+  }
+
   return (
     <div className="app-shell">
       <DoubtToast onOpenFaq={() => setScreen("faq")} />
-      <TopNav
+      <Sidebar
         active={screen}
         onChange={setScreen}
         resultsCount={results.length}
+        isAdmin={profile?.isAdmin ?? false}
+        userEmail={user?.email}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={closeMobileMenu}
+      />
+      <div className="app-shell__column">
+      <TopNav
+        active={screen}
+        onChange={setScreen}
         theme={resolvedTheme}
         onToggleTheme={() =>
           updatePreferences({ themeMode: resolvedTheme === "dark" ? "light" : "dark" })
         }
-        isAdmin={profile?.isAdmin ?? false}
-        userEmail={user?.email}
         userId={user?.uid ?? null}
+        onOpenMenu={() => setMobileMenuOpen(true)}
       />
       <main className="app-shell__main">
         <AnimatePresence mode="wait">
@@ -560,6 +623,8 @@ export default function App() {
                   setSettingsInitialSection("pagamento");
                   setScreen("settings");
                 }}
+                preferences={preferences}
+                onUpdatePreferences={updatePreferences}
               />
             )}
             {screen === "dashboard" && (
@@ -656,6 +721,7 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </main>
+      </div>
     </div>
   );
 }

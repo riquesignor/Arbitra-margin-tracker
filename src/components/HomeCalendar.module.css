@@ -1,0 +1,146 @@
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.month {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--color-text);
+}
+
+.navButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.navButton:hover {
+  background: var(--color-accent-dim);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.weekday {
+  padding-bottom: var(--space-1);
+  font-size: 0.78rem;
+  text-align: center;
+  color: var(--color-text-dim);
+}
+
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  max-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  border-radius: var(--radius-pill);
+}
+
+.dayNumber {
+  line-height: 1;
+}
+
+.outside {
+  color: var(--color-text-dim);
+  opacity: 0.5;
+}
+
+.dayActive {
+  cursor: pointer;
+}
+
+.dayActive:hover {
+  background: var(--color-bg-hover);
+}
+
+.today {
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.today.dayActive:hover {
+  background: var(--color-accent-hover);
+}
+
+.marks {
+  position: absolute;
+  bottom: 4px;
+  display: flex;
+  gap: 3px;
+}
+
+.markCatalog,
+.markAlert {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.markCatalog {
+  background: var(--color-accent);
+}
+
+.markAlert {
+  border: 1.5px solid var(--color-text-muted);
+}
+
+.today .markCatalog {
+  background: var(--color-on-accent);
+}
+
+.today .markAlert {
+  border-color: var(--color-on-accent);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.day:focus-visible,
+.navButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

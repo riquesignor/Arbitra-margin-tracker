@@ -17,20 +17,6 @@
   width: 100%;
 }
 
-/* ─────────── régua ─────────── */
-
-.rulerSection {
-  padding: var(--space-3) 0 var(--space-7);
-}
-
-.title {
-  margin: 0 0 6px;
-  font-size: calc(21px * var(--font-scale));
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--color-text);
-}
-
 .lead {
   margin: 0 0 var(--space-2);
   max-width: 62ch;
@@ -221,119 +207,483 @@
   color: var(--color-accent);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: 28px;
-}
-
 .primaryButton,
-.secondaryButton {
+.ghostButton,
+.ghostButtonActive {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 0 22px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
   border: 1px solid var(--color-text);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   font-family: inherit;
   font-size: calc(14px * var(--font-scale));
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .primaryButton {
   background: var(--color-text);
-  color: var(--color-bg);
+  color: var(--color-bg-elevated);
 }
 
 .primaryButton:hover {
   opacity: 0.86;
 }
 
-.secondaryButton {
-  background: none;
+.ghostButton,
+.ghostButtonActive {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-elevated);
   color: var(--color-text);
 }
 
-.secondaryButton:hover {
+.ghostButton:hover {
   background: var(--color-bg-hover);
 }
 
-/* Sem catálogo ainda */
-
-.emptyRuler {
-  margin-top: 18px;
+.ghostButtonActive {
+  border-color: var(--color-accent);
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
 }
 
-.emptyLead {
-  margin: 0 0 var(--space-4);
-  font-size: calc(15px * var(--font-scale));
-  line-height: 1.65;
+/* ─────────── cabeçalho, personalização e grade de cards ─────────── */
+
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.greeting {
+  margin: 0;
+  font-size: calc(30px * var(--font-scale));
+  line-height: 1.15;
   color: var(--color-text);
 }
 
-.steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-width: 760px;
-  border-top: 1px solid var(--color-text);
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
-.step {
+.customize {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-lg);
+}
+
+.customizeLead {
+  margin: 0 0 var(--space-3);
+  font-size: calc(14px * var(--font-scale));
+  color: var(--color-text-muted);
+}
+
+.customizeList {
   display: grid;
-  grid-template-columns: 32px 200px 1fr;
-  gap: var(--space-3);
-  align-items: baseline;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--color-border-strong);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-2) var(--space-5);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
 }
 
-.stepNumber {
-  font-family: var(--font-mono);
+.customizeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 6px var(--space-2) 6px var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.customizeCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: calc(14px * var(--font-scale));
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.customizeCheck input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
+}
+
+.customizeMove {
+  display: flex;
+  gap: 2px;
+}
+
+.moveButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.moveButton:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-bg-hover);
+}
+
+.moveButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.topRow {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.card {
+  min-width: 0;
+  height: 100%;
+  padding: var(--space-5);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: calc(16px * var(--font-scale));
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.cardMeta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: calc(12px * var(--font-scale));
   color: var(--color-text-muted);
 }
 
-.stepTitle {
+/* 12 colunas: os três cards de número dividem uma linha, régua ocupa a
+   largura toda, tabela e biblioteca dividem 8/4. `dense` reaproveita os
+   buracos quando o usuário reordena ou esconde cards. */
+.moduleGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  gap: var(--space-4);
+}
+
+.slot_status,
+.slot_quota,
+.slot_marketplaces,
+.slot_library {
+  grid-column: span 4;
+}
+
+.slot_ruler {
+  grid-column: span 12;
+}
+
+.slot_catalogs {
+  grid-column: span 8;
+}
+
+/* --- Começar com o Arbitra (usuário sem catálogo) --- */
+
+.startCard {
+  background: var(--color-accent-dim);
+  border-color: var(--color-accent-border);
+}
+
+.startTitle {
+  margin: 0 0 var(--space-4);
+  font-size: calc(22px * var(--font-scale));
+  color: var(--color-text);
+}
+
+.startSteps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.startStep {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.startNumber {
+  flex-shrink: 0;
+  font-family: var(--font-serif);
+  font-size: calc(44px * var(--font-scale));
+  font-weight: 600;
+  line-height: 0.9;
+  color: var(--color-accent);
+}
+
+.startBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.startStepTitle {
+  font-size: calc(15px * var(--font-scale));
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.startStepText {
+  font-size: calc(13px * var(--font-scale));
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.startLink {
+  margin-top: 4px;
+  padding: 0;
+  font: inherit;
+  font-size: calc(14px * var(--font-scale));
+  font-weight: 600;
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.startLink:hover {
+  text-decoration: underline;
+}
+
+.startHint {
+  margin: var(--space-3) 0 0;
+  font-size: calc(13px * var(--font-scale));
+  color: var(--color-text-muted);
+}
+
+/* --- Continuar de onde parou --- */
+
+.continueCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.continueBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.continueName {
+  font-family: var(--font-serif);
+  font-size: calc(22px * var(--font-scale));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+.continueMeta {
+  font-size: calc(14px * var(--font-scale));
+  color: var(--color-text-muted);
+}
+
+.continueActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* --- Rosca de status e anel de cota --- */
+
+.ringRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.ringValue {
+  font-family: var(--font-mono);
+  font-size: calc(24px * var(--font-scale));
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.ringLabel {
+  font-size: calc(12px * var(--font-scale));
+  color: var(--color-text-muted);
+}
+
+.ringGood {
+  stroke: var(--color-success);
+  background: var(--color-success);
+}
+
+.ringWarn {
+  stroke: var(--color-warning);
+  background: var(--color-warning);
+}
+
+.ringBad {
+  stroke: var(--color-danger);
+  background: var(--color-danger);
+}
+
+.ringMuted {
+  stroke: var(--color-text-dim);
+  background: var(--color-text-dim);
+}
+
+.ringEmpty {
+  stroke: var(--color-border-strong);
+  background: var(--color-border-strong);
+}
+
+.ringAccent {
+  stroke: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.legendList {
+  display: grid;
+  flex: 1;
+  min-width: 160px;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendRow,
+.legendRowEmpty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: calc(13px * var(--font-scale));
+  color: var(--color-text);
+}
+
+.legendRowEmpty {
+  color: var(--color-text-dim);
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.legendName {
+  flex: 1;
+}
+
+.legendValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.quotaText {
+  flex: 1;
+  min-width: 160px;
+}
+
+.quotaLead {
+  margin: 0 0 6px;
+  font-size: calc(15px * var(--font-scale));
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.quotaHint {
+  margin: 0;
+  font-size: calc(13px * var(--font-scale));
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+/* --- Barras por marketplace --- */
+
+.barList {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px var(--space-3);
+}
+
+.barName {
   font-size: calc(14px * var(--font-scale));
   font-weight: 600;
   color: var(--color-text);
 }
 
-.stepText {
+.barValue {
+  font-family: var(--font-mono);
   font-size: calc(13px * var(--font-scale));
-  line-height: 1.55;
   color: var(--color-text-muted);
 }
 
-/* ─────────── livro-razão ─────────── */
-
-.ledger {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 56px;
-  padding-bottom: var(--space-8);
+.barTrack {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 10px;
+  overflow: hidden;
+  background: var(--color-bg-elevated-2);
+  border-radius: var(--radius-pill);
 }
 
-.ledgerMain {
-  flex: 999 1 560px;
-  min-width: 0;
-}
-
-.ledgerSide {
-  flex: 1 1 300px;
-  min-width: 0;
-}
-
-.sectionLabel {
-  margin: 0 0 2px;
-  font-size: calc(13px * var(--font-scale));
-  font-weight: 600;
-  color: var(--color-text);
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
 }
 
 .caption {
@@ -450,8 +800,7 @@
   color: var(--color-text-muted);
 }
 
-.inlineLink,
-.keyLink {
+.inlineLink {
   padding: 0;
   border: none;
   background: none;
@@ -463,8 +812,7 @@
   cursor: pointer;
 }
 
-.inlineLink:hover,
-.keyLink:hover {
+.inlineLink:hover {
   color: var(--color-accent);
 }
 
@@ -531,12 +879,6 @@
   border-color: var(--color-text);
 }
 
-.keyBlock {
-  margin-top: 34px;
-  padding-top: 14px;
-  border-top: 1px solid var(--color-text);
-}
-
 .keyText {
   margin: 4px 0 10px;
   font-size: calc(13px * var(--font-scale));
@@ -561,10 +903,12 @@
 /* ─────────── foco ─────────── */
 
 .primaryButton:focus-visible,
-.secondaryButton:focus-visible,
+.ghostButton:focus-visible,
+.ghostButtonActive:focus-visible,
+.moveButton:focus-visible,
+.startLink:focus-visible,
 .catalogLink:focus-visible,
 .inlineLink:focus-visible,
-.keyLink:focus-visible,
 .runButton:focus-visible,
 .mutedLink:focus-visible {
   outline: 2px solid var(--color-text);
@@ -573,7 +917,37 @@
 
 /* ─────────── telas estreitas ─────────── */
 
+@media (max-width: 1100px) {
+  .slot_status,
+  .slot_quota,
+  .slot_marketplaces,
+  .slot_library {
+    grid-column: span 6;
+  }
+
+  .slot_catalogs {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 860px) {
+  .topRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .slot_status,
+  .slot_quota,
+  .slot_marketplaces,
+  .slot_library {
+    grid-column: span 12;
+  }
+}
+
 @media (max-width: 720px) {
+  .card {
+    padding: var(--space-4);
+  }
+
   .medianValue {
     font-size: calc(40px * var(--font-scale));
   }
@@ -586,17 +960,6 @@
     display: none;
   }
 
-  .ledger {
-    gap: var(--space-7);
-  }
-
-  .step {
-    grid-template-columns: 28px 1fr;
-  }
-
-  .stepText {
-    grid-column: 2;
-  }
 }
 
 /* Densidade "Compacta" (Configurações → Fluxo de trabalho): mais linhas por tela. */

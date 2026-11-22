@@ -8,6 +8,13 @@ export function pct(fraction: number, digits = 1): string {
   return `${(fraction * 100).toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
 }
 
+/** Nome curto a partir do email — o AuthUser não tem displayName (ver lib/auth.ts). */
+export function accountName(email?: string | null): string {
+  if (!email) return "Sua conta";
+  const local = email.split("@")[0] ?? email;
+  return local.charAt(0).toUpperCase() + local.slice(1);
+}
+
 /** Latência legível: 840 → "840 ms", 12048 → "12,0 s". */
 export function formatMs(ms: number): string {
   if (ms < 1000) return `${Math.round(ms)} ms`;

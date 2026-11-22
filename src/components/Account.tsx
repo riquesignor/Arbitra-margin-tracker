@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ShieldAlert, LogOut, Search, Calculator, Library, Check, Minus } from "lucide-react";
+import { ShieldAlert, LogOut, Check, Minus } from "lucide-react";
 import { firebaseConfigured } from "../lib/firebase";
-import { signIn, signInWithGoogle, signOutUser, signUp, type AuthUser } from "../lib/auth";
+import { signOutUser, type AuthUser } from "../lib/auth";
 import { API_KEY_FIELDS, getUserApiKeys, type ApiKeyField } from "../lib/userSecrets";
 import ApiKeyCard, { type ApiKeyCardConfig } from "./ApiKeyCard";
 import CopyButton from "./CopyButton";
@@ -12,30 +12,6 @@ import { getEffectivePlan } from "../config/plans";
 import type { UserProfile } from "../lib/userProfile";
 import type { UserPreferences } from "../lib/userPreferences";
 import styles from "./Account.module.css";
-
-/** Logo oficial do Google (4 cores), padrão pra botão "Continuar com Google". */
-function GoogleIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.09-1.8 2.73v2.27h2.92c1.7-1.57 2.68-3.88 2.68-6.64z"
-      />
-      <path
-        fill="#34A853"
-        d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.27c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.34C2.44 15.98 5.48 18 9 18z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M3.97 10.71c-.18-.54-.28-1.11-.28-1.71s.1-1.17.28-1.71V4.95H.96A8.997 8.997 0 000 9c0 1.45.35 2.83.96 4.05l3.01-2.34z"
-      />
-      <path
-        fill="#EA4335"
-        d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.95l3.01 2.34C4.68 5.16 6.66 3.58 9 3.58z"
-      />
-    </svg>
-  );
-}
 
 interface Props {
   user: AuthUser | null;
@@ -88,24 +64,6 @@ const cardMotion = {
   animate: { opacity: 1, y: 0 },
   transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] as const },
 };
-
-const BENEFITS = [
-  {
-    icon: Search,
-    title: "Busca de preço real",
-    text: "compara seu catálogo com Mercado Livre e Amazon usando sua própria chave SerpApi",
-  },
-  {
-    icon: Calculator,
-    title: "Margem calculada",
-    text: "suas regras de custo, frete e taxa aplicadas em cada produto do catálogo",
-  },
-  {
-    icon: Library,
-    title: "Histórico e biblioteca",
-    text: "catálogos já processados voltam sem gastar busca, e o plano libera catálogos prontos",
-  },
-];
 
 // Instrução compacta (1 linha) em vez do passo-a-passo numerado antigo —
 // o link já leva direto pra onde pegar a chave, sem precisar de 3 blocos
@@ -368,12 +326,6 @@ function PrefSwitch({ on, onToggle, label }: { on: boolean; onToggle: () => void
 }
 
 export default function Account({ user, profile, preferences, onUpdatePreferences }: Props) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
   // Quais chaves BYOK já estão salvas (nunca o valor). Cada ApiKeyCard cuida
   // do próprio formulário; o status fica aqui porque o card de uso também usa.
   const [savedKeys, setSavedKeys] = useState<Partial<Record<ApiKeyField, boolean>>>({});
@@ -390,32 +342,6 @@ export default function Account({ user, profile, preferences, onUpdatePreference
     );
     void getTodayUsage(user.uid).then(setTodayUsage);
   }, [user]);
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      if (mode === "signIn") await signIn(email, password);
-      else await signUp(email, password);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleGoogleSignIn() {
-    setError(null);
-    setLoading(true);
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
-  }
 
   if (!firebaseConfigured) {
     return (
@@ -441,108 +367,8 @@ export default function Account({ user, profile, preferences, onUpdatePreference
     );
   }
 
-  if (!user) {
-    return (
-      <motion.div className={styles.container} {...cardMotion}>
-        <div className={styles.loggedOutLayout}>
-          <div className={styles.pitch}>
-            <span className={styles.eyebrow}>Bem-vindo de volta</span>
-            <h1 className={styles.pitchTitle}>
-              Entre pra precificar
-              <br />
-              seu catálogo.
-            </h1>
-            <p className={styles.pitchSubtitle}>
-              A conta guarda suas regras de margem, o histórico de catálogos processados e a sua
-              chave de busca — tudo volta do jeito que você deixou.
-            </p>
-            <div className={styles.benefits}>
-              {BENEFITS.map((b) => (
-                <div key={b.title} className={styles.benefitRow}>
-                  <span className={styles.benefitIcon}>
-                    <b.icon size={14} />
-                  </span>
-                  <span>
-                    <span className={styles.benefitTitle}>{b.title}</span>
-                    <span className={styles.benefitText}>{b.text}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <form className={styles.authCard} onSubmit={(e) => void handleSubmit(e)}>
-            <div className={styles.tabRow}>
-              <button
-                type="button"
-                className={mode === "signIn" ? styles.tabActive : styles.tab}
-                onClick={() => setMode("signIn")}
-              >
-                Entrar
-              </button>
-              <button
-                type="button"
-                className={mode === "signUp" ? styles.tabActive : styles.tab}
-                onClick={() => setMode("signUp")}
-              >
-                Criar conta
-              </button>
-            </div>
-
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>email</span>
-              <input
-                className={styles.input}
-                type="email"
-                placeholder="voce@empresa.com.br"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>senha</span>
-              <input
-                className={styles.input}
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </label>
-
-            <button className={styles.primaryButton} type="submit" disabled={loading}>
-              {loading ? "Aguarde…" : mode === "signIn" ? "Entrar" : "Criar conta"}
-            </button>
-
-            <div className={styles.orDivider}>
-              <span>ou</span>
-            </div>
-
-            <button
-              type="button"
-              className={styles.googleButton}
-              onClick={() => void handleGoogleSignIn()}
-              disabled={loading}
-            >
-              <GoogleIcon />
-              Continuar com Google
-            </button>
-
-            <p className={styles.authHint}>
-              {mode === "signIn"
-                ? "Primeira vez aqui? Criar conta leva 10 segundos — só email e senha."
-                : "Já tem conta? Troque pra \"Entrar\" ali em cima."}
-            </p>
-
-            {error && <p className={styles.errorText}>{error}</p>}
-          </form>
-        </div>
-      </motion.div>
-    );
-  }
+  // Deslogado nunca chega aqui: App.tsx mostra a tela de entrada (AuthScreen).
+  if (!user) return null;
 
   const plan = getEffectivePlan(profile?.plan);
   // `usage_daily` (ver usageQuota.ts) só guarda o contador do DIA ATUAL —
@@ -621,7 +447,7 @@ export default function Account({ user, profile, preferences, onUpdatePreference
           type="button"
           role="tab"
           aria-selected={tab === "chaves"}
-          className={tab === "chaves" ? styles.acctTabActive : styles.tab}
+          className={tab === "chaves" ? styles.acctTabActive : styles.acctTab}
           onClick={() => setTab("chaves")}
         >
           Chaves de API <span className={styles.acctTabCount}>{savedCount}/{API_KEY_FIELDS.length}</span>
@@ -630,7 +456,7 @@ export default function Account({ user, profile, preferences, onUpdatePreference
           type="button"
           role="tab"
           aria-selected={tab === "preferencias"}
-          className={tab === "preferencias" ? styles.acctTabActive : styles.tab}
+          className={tab === "preferencias" ? styles.acctTabActive : styles.acctTab}
           onClick={() => setTab("preferencias")}
         >
           Preferências de busca

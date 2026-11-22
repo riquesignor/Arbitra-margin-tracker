@@ -93,6 +93,13 @@ export async function signInWithGoogle(): Promise<void> {
   await signInWithPopup(auth, new GoogleAuthProvider());
 }
 
+/** "Esqueci minha senha": o Firebase manda um link de redefinição pro email. */
+export async function sendPasswordReset(email: string): Promise<void> {
+  const auth = await getFirebaseAuth();
+  const { sendPasswordResetEmail } = await import("firebase/auth");
+  await sendPasswordResetEmail(auth, email);
+}
+
 /** Reenvia o email de confirmação (tela de "confirme seu email"). */
 export async function resendVerificationEmail(): Promise<void> {
   const auth = await getFirebaseAuth();
