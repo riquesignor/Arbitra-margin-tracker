@@ -450,7 +450,7 @@
 
 .startNumber {
   flex-shrink: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(44px * var(--font-scale));
   font-weight: 600;
   line-height: 0.9;
@@ -513,7 +513,7 @@
 }
 
 .continueName {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(22px * var(--font-scale));
   font-weight: 600;
   overflow-wrap: anywhere;
