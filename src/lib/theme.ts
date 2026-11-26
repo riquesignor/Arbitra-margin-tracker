@@ -1,4 +1,4 @@
-import type { AccentPalette, FontSizePreset, TableDensity, ThemeMode } from "./userPreferences";
+import type { AccentPalette, FontSizePreset, SurfaceStyle, TableDensity, ThemeMode } from "./userPreferences";
 
 /** Valor efetivamente pintado — "system" (ver ThemeMode em userPreferences.ts) nunca chega até aqui, já vem resolvido. */
 export type Theme = "dark" | "light";
@@ -50,6 +50,27 @@ export function applyAccent(accent: AccentPalette): void {
 /** Aplica o preset de tamanho de texto no <html data-font-size="...">. */
 export function applyFontSize(fontSize: FontSizePreset): void {
   document.documentElement.dataset.fontSize = fontSize;
+}
+
+const SURFACE_STORAGE_KEY = "arbitra:surfaceStyle";
+
+/** Estilo salvo neste navegador — pinta o vidro já no primeiro render, antes das preferências da conta chegarem. */
+export function getInitialSurfaceStyle(): SurfaceStyle {
+  try {
+    return localStorage.getItem(SURFACE_STORAGE_KEY) === "glass" ? "glass" : "solid";
+  } catch {
+    return "solid";
+  }
+}
+
+/** Aplica o estilo de superfície no <html data-style="..."> — tokens.css reage a esse atributo. */
+export function applySurfaceStyle(style: SurfaceStyle): void {
+  document.documentElement.dataset.style = style;
+  try {
+    localStorage.setItem(SURFACE_STORAGE_KEY, style);
+  } catch {
+    // sem storage — o próximo carregamento pinta o padrão até as preferências chegarem
+  }
 }
 
 /** Aplica a densidade das tabelas no <html data-density="...">. */

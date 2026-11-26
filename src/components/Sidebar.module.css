@@ -16,6 +16,8 @@
   padding: var(--space-4) var(--space-3);
   background: var(--color-bg-elevated);
   border-right: 1px solid var(--color-border);
+  -webkit-backdrop-filter: var(--surface-blur);
+  backdrop-filter: var(--surface-blur);
   transition: width var(--duration-base) var(--ease-out);
 }
 
@@ -206,7 +208,7 @@
   font-size: 0.82rem;
   font-weight: 500;
   white-space: nowrap;
-  color: var(--color-bg-elevated);
+  color: var(--color-bg);
   background: var(--color-text);
   border-radius: var(--radius-sm);
   transform: translateY(-50%);
@@ -322,6 +324,8 @@
     position: fixed;
     left: 0;
     width: min(280px, 85vw);
+    /* Gaveta abre por cima do conteúdo: no vidro, quase opaca. */
+    background: var(--color-bg-overlay);
     transform: translateX(-100%);
     transition: transform var(--duration-base) var(--ease-out);
   }

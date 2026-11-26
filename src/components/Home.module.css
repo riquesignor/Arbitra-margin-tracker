@@ -226,7 +226,7 @@
 
 .primaryButton {
   background: var(--color-text);
-  color: var(--color-bg-elevated);
+  color: var(--color-bg);
 }
 
 .primaryButton:hover {

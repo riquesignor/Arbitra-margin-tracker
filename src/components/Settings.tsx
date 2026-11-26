@@ -33,6 +33,7 @@ import type {
   AccentPalette,
   FontSizePreset,
   StartScreen,
+  SurfaceStyle,
   TableDensity,
   ThemeMode,
   UserPreferences,
@@ -82,6 +83,11 @@ const THEME_MODES: { id: ThemeMode; label: string; hint: string }[] = [
   { id: "light", label: "Claro", hint: "papel claro, bom de dia" },
   { id: "dark", label: "Escuro", hint: "cansa menos à noite" },
   { id: "system", label: "Sistema", hint: "segue o computador" },
+];
+
+const SURFACE_STYLES: { id: SurfaceStyle; label: string; hint: string }[] = [
+  { id: "solid", label: "Padrão", hint: "superfícies lisas, mais contraste" },
+  { id: "glass", label: "Vidro", hint: "painéis translúcidos sobre fundo colorido" },
 ];
 
 const START_SCREENS: { id: StartScreen; label: string; hint: string; icon: typeof Home }[] = [
@@ -357,6 +363,34 @@ function AparenciaSection({
                     {active && <Check size={13} strokeWidth={3} aria-hidden="true" />}
                   </span>
                   <span className={styles.choiceHint}>{m.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Group>
+
+        <Group title="Estilo" description="Acabamento das telas. Vale junto com o modo claro ou escuro escolhido acima.">
+          <div className={styles.choiceGrid3} role="radiogroup" aria-label="Estilo">
+            {SURFACE_STYLES.map((s) => {
+              const active = (preferences.surfaceStyle ?? "solid") === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={active ? styles.choiceActive : styles.choice}
+                  onClick={() => onUpdatePreferences({ surfaceStyle: s.id })}
+                >
+                  <span className={s.id === "glass" ? styles.thumbGlass : styles.thumbSolid} aria-hidden="true">
+                    <span className={styles.thumbPanel} />
+                    <span className={styles.thumbPanel} />
+                  </span>
+                  <span className={styles.choiceLabel}>
+                    {s.label}
+                    {active && <Check size={13} strokeWidth={3} aria-hidden="true" />}
+                  </span>
+                  <span className={styles.choiceHint}>{s.hint}</span>
                 </button>
               );
             })}

@@ -19,12 +19,15 @@ export type FontSizePreset = "compact" | "standard" | "large";
 /** Tela que abre quando o app carrega (out/2026). "last" = onde o usuário estava da última vez. */
 export type StartScreen = "home" | "dashboard" | "results" | "portfolio" | "last";
 export type TableDensity = "comfortable" | "compact";
+/** Acabamento das superfícies, eixo independente de claro/escuro: "solid" (padrão) ou "glass" (vidro fosco). */
+export type SurfaceStyle = "solid" | "glass";
 
 export interface UserPreferences {
   // --- Aparência ---
   themeMode: ThemeMode;
   accent: AccentPalette;
   fontSize: FontSizePreset;
+  surfaceStyle: SurfaceStyle;
 
   // --- Fluxo de trabalho (out/2026) ---
   startScreen: StartScreen;
@@ -66,6 +69,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   themeMode: "dark",
   accent: "aco",
   fontSize: "standard",
+  surfaceStyle: "solid",
 
   startScreen: "home",
   tableDensity: "comfortable",

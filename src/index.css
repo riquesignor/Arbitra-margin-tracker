@@ -11,8 +11,13 @@ body {
 }
 
 body {
-  background: var(--color-bg) var(--gradient-glow) no-repeat;
+  /* `--gradient-glow` é `none` no estilo padrão; no vidro vira as manchas
+     coloridas atrás dos painéis (tokens.css). Fixo, não rola com a página. */
+  background-color: var(--color-bg);
+  background-image: var(--gradient-glow);
+  background-repeat: no-repeat;
   background-attachment: fixed;
+  min-height: 100vh;
   color: var(--color-text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -125,6 +130,15 @@ textarea {
   width: 100%;
   max-width: var(--content-max);
   margin-inline: auto;
+}
+
+/* Vidro: janelas que abrem por cima do conteúdo (painel de produto,
+   confirmação, diálogos) ficam quase opacas e desfocadas, senão o texto
+   de baixo atravessa. No estilo padrão --surface-blur é none. */
+[data-style="glass"] dialog {
+  background-color: var(--color-bg-overlay);
+  -webkit-backdrop-filter: var(--surface-blur);
+  backdrop-filter: var(--surface-blur);
 }
 
 /* "Voltar pra entrada" — só aparece na Central de dúvidas aberta sem login. */

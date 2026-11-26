@@ -61,7 +61,9 @@ export default function HomeCalendar({ userId, history, onOpenRecord }: Props) {
     return Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
   }, [month]);
 
-  const monthLabel = month.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  // "novembro de 2026" → "Novembro de 2026" (text-transform: capitalize subiria o "De" também).
+  const rawMonth = month.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const monthLabel = rawMonth.charAt(0).toUpperCase() + rawMonth.slice(1);
   const todayKey = dayKey(today);
 
   function shift(delta: number) {

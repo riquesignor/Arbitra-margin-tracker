@@ -16,7 +16,17 @@ import { listCatalogUploads, type CatalogUploadRecord } from "./lib/catalogHisto
 import type { SharedCatalog } from "./lib/sharedCatalogs";
 import { loadPricingRules, savePricingRules } from "./lib/pricingRulesStore";
 import { DEFAULT_PRICING_RULES, calculateMargins } from "./lib/marginCalculator";
-import { applyAccent, applyDensity, applyFontSize, applyTheme, getInitialTheme, resolveThemeMode, type Theme } from "./lib/theme";
+import {
+  applyAccent,
+  applyDensity,
+  applyFontSize,
+  applySurfaceStyle,
+  applyTheme,
+  getInitialSurfaceStyle,
+  getInitialTheme,
+  resolveThemeMode,
+  type Theme,
+} from "./lib/theme";
 import {
   DEFAULT_PREFERENCES,
   loadUserPreferences,
@@ -166,7 +176,10 @@ export default function App() {
   // é o valor JÁ resolvido de `preferences.themeMode` (light/dark, nunca
   // "system" — ver resolveThemeMode em lib/theme.ts), o que a barra
   // superior de fato usa pro ícone sol/lua.
-  const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
+  const [preferences, setPreferences] = useState<UserPreferences>(() => ({
+    ...DEFAULT_PREFERENCES,
+    surfaceStyle: getInitialSurfaceStyle(),
+  }));
   const [resolvedTheme, setResolvedTheme] = useState<Theme>(() => getInitialTheme());
 
   // "Abrir o app em" (Configurações → Fluxo de trabalho, out/2026): vale
@@ -202,6 +215,7 @@ export default function App() {
     applyAccent(preferences.accent);
     applyFontSize(preferences.fontSize);
     applyDensity(preferences.tableDensity);
+    applySurfaceStyle(preferences.surfaceStyle);
   }, [preferences]);
 
   // "Sistema" acompanha o SO em tempo real, sem precisar de reload —

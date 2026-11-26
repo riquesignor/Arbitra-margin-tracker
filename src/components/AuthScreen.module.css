@@ -265,7 +265,7 @@
   font: inherit;
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--color-bg-elevated);
+  color: var(--color-bg);
   background: var(--color-text);
   border: none;
   border-radius: var(--radius-pill);
